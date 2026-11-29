@@ -1,28 +1,44 @@
 const db = require("../../connection");
 const errorCreate = require("../../../utils/errorCreate");
 
+const PRODUTO_COLUMNS = ["id", "nome", "categoria", "preco", "estoque", "ativo"];
+
 const postProduto = async (data) => {
-    const productExist = await db("produtos")
-        .whereRaw("LOWER(nome) = LOWER(?)", [data.nome.trim()])
-        .first();
+  const nomeLimpo = data.nome.trim();
+  const categoriaLimpa = typeof data.categoria === "string" ? data.categoria.trim() : data.categoria;
+  const precoNormalizado = Number(Number(data.preco).toFixed(2));
 
-    if (productExist) {
-        throw errorCreate("Product name already exists", "ConflictError", 409);
-    }
+  const productExist = await db("produtos")
+    .select("id")
+    .whereRaw("LOWER(nome) = LOWER(?)", [nomeLimpo])
+    .first();
 
-    const [id] = await db("produtos").insert({
-        nome: data.nome.trim(),
-        categoria: data.categoria,
-        preco: data.preco,
-        estoque: data.estoque,
-    });
+  if (productExist) {
+    throw errorCreate("Product name already exists", "ConflictError", 409);
+  }
 
-    const newProduct = await db("produtos").where({ id }).first();
-    return {
-        ...newProduct,
-        ativo: Boolean(newProduct.ativo),
-    };
+  const [id] = await db("produtos").insert({
+    nome: nomeLimpo,
+    categoria: categoriaLimpa,
+    preco: precoNormalizado,
+    estoque: data.estoque,
+  });
+
+  const newProduct = await db("produtos")
+    .select(PRODUTO_COLUMNS)
+    .where({ id })
+    .first();
+
+  if (!newProduct) {
+    return null;
+  }
+
+  return {
+    ...newProduct,
+    ativo: Boolean(newProduct.ativo),
+  };
 };
+
 module.exports = {
-    postProduto,
+  postProduto,
 };

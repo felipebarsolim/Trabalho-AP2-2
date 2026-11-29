@@ -1,19 +1,20 @@
 {
     "name": "ap2-2",
     "version": "1.0.0",
-    "description": "",
-    "main": "index.js",
+    "description": "API da Cantina Ulbra - Produtos, Pedidos e Relatórios",
+    "main": "./src/index.js",
     "scripts": {
         "test": "echo \"Error: no test specified\" && exit 1",
-        "start": "node ./src/index.js"
+        "start": "node ./src/index.js",
+        "migrate": "npx knex migrate:latest",
+        "rollback": "npx knex migrate:rollback",
+        "seed": "npx knex seed:run"
     },
-    "keywords": [],
+    "keywords": ["cantina", "ulbra", "express", "knex", "sqlite"],
     "type": "commonjs",
     "dependencies": {
         "better-sqlite3": "^13.2.0",
-        "express": "^5.3.0"
-    },
-    "devDependencies": {
+        "express": "^5.3.0",
         "knex": "^3.3.0"
     },
     "engines": {

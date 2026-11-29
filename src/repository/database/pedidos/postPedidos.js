@@ -2,44 +2,54 @@ const db = require("../../connection");
 const errorCreate = require("../../../utils/errorCreate");
 
 const postPedido = async (data) => {
-    return await db.transaction(async (trx) => {
-        const produto = await trx("produtos")
-            .where("id", data.produtoId)
-            .first();
+  return await db.transaction(async (trx) => {
+    const produtoId = data.produto_id ?? data.produtoId;
+    const alunoNome = data.aluno_nome ?? data.alunoNome;
+    const quantidade = data.quantidade;
 
-        if (!produto) {
-            throw errorCreate("Product not found", "ValidationError", 404);
-        }
+    const produto = await trx("produtos")
+      .select("id", "nome", "preco", "estoque", "ativo")
+      .where("id", produtoId)
+      .first();
 
-        if (produto.estoque <= 0 || produto.estoque < data.quantidade) {
-            throw errorCreate(
-                "Product without stock to sale",
-                "ValidationError",
-                400,
-            );
-        }
+    if (!produto) {
+      throw errorCreate("Product not found", "NotFoundError", 404);
+    }
 
-        if (!produto.ativo) {
-            throw errorCreate("Product is not active", "ValidationError", 400);
-        }
+    const isActive =
+      produto.ativo === true || produto.ativo === 1 || Boolean(produto.ativo);
+    if (!isActive) {
+      throw errorCreate("Product is not active", "ValidationError", 400);
+    }
 
-        const valorTotal = produto.preco * data.quantidade;
+    if (produto.estoque <= 0 || produto.estoque < quantidade) {
+      throw errorCreate(
+        "Insufficient stock for this order",
+        "ConflictError",
+        409,
+      );
+    }
 
-        const [insertedId] = await trx("pedidos").insert({
-            aluno_nome: data.alunoNome,
-            produto_id: data.produtoId,
-            quantidade: data.quantidade,
-            valor_total: valorTotal,
-        });
+    const valorTotal = Number((Number(produto.preco) * quantidade).toFixed(2));
 
-        await trx("produtos")
-            .where("id", data.produtoId)
-            .decrement("estoque", data.quantidade);
-
-        return await trx("pedidos").where("id", insertedId).first();
+    const [insertedId] = await trx("pedidos").insert({
+      aluno_nome: alunoNome,
+      produto_id: produtoId,
+      quantidade,
+      valor_total: valorTotal,
     });
+
+    await trx("produtos")
+      .where("id", produtoId)
+      .decrement("estoque", quantidade);
+
+    return await trx("pedidos")
+      .select("id", "aluno_nome", "produto_id", "quantidade", "valor_total")
+      .where("id", insertedId)
+      .first();
+  });
 };
 
 module.exports = {
-    postPedido,
+  postPedido,
 };
