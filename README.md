@@ -2,6 +2,8 @@
 
 A REST API for managing products and orders, with sales reporting backed by SQLite.
 
+`Authors: Felipe barbosa Soares Lima e Kimberlly de Jesus Alves`
+
 ## Getting Started
 
 ### Prerequisites
