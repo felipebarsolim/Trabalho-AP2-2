@@ -17,20 +17,23 @@ const getPedidosById = async (req, res) => {
 
     if (!result) {
       return res.status(404).json({
-        success: "NO",
+        success: "Não",
         message: "Pedido não encontrado.",
       });
     }
 
     return res.status(200).json({
-      success: "OK",
+      success: "Sucesso",
       data: result,
     });
   } catch (error) {
     console.error("Erro no controller getPedidosById.js:", error);
     return res.status(error.statusCode || 500).json({
       error: error.name || "ServerError",
-      message: error.message || "Erro interno do servidor.",
+      message:
+        error.statusCode && error.statusCode < 500
+          ? error.message
+          : "Erro interno do servidor.",
     });
   }
 };

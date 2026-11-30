@@ -8,7 +8,7 @@ const validateBodyRequest = (body, ...params) => {
 
     if (falt.length > 0) {
         const error = errorCreate(
-            `Empty required camps: ${falt.join(", ")}`,
+            `Campos obrigatórios ausentes: ${falt.join(", ")}.`,
             "ValidationError",
             400,
         );

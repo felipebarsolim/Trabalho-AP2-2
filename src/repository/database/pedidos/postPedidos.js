@@ -13,18 +13,18 @@ const postPedido = async (data) => {
       .first();
 
     if (!produto) {
-      throw errorCreate("Product not found", "NotFoundError", 404);
+      throw errorCreate("Produto não encontrado.", "NotFoundError", 404);
     }
 
     const isActive =
       produto.ativo === true || produto.ativo === 1 || Boolean(produto.ativo);
     if (!isActive) {
-      throw errorCreate("Product is not active", "ValidationError", 400);
+      throw errorCreate("O produto está inativo.", "ValidationError", 400);
     }
 
     if (produto.estoque <= 0 || produto.estoque < quantidade) {
       throw errorCreate(
-        "Insufficient stock for this order",
+        "Estoque insuficiente para atender ao pedido.",
         "ConflictError",
         409,
       );

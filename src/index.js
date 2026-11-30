@@ -11,7 +11,7 @@ app.use(router);
 app.use((req, res) => {
   return res.status(404).json({
     error: "NotFound",
-    message: `Route ${req.method} ${req.originalUrl} not found`,
+    message: `Rota ${req.method} ${req.originalUrl} não encontrada.`,
   });
 });
 
@@ -20,14 +20,14 @@ app.use((err, req, res, next) => {
   if (err instanceof SyntaxError && err.status === 400 && "body" in err) {
     return res.status(400).json({
       error: "ValidationError",
-      message: "Invalid JSON payload",
+      message: "Corpo JSON inválido.",
     });
   }
 
   console.error("Unhandled Express error:", err);
   return res.status(err.statusCode || err.status || 500).json({
     error: err.name || "ServerError",
-    message: err.message || "Internal Error",
+    message: "Não foi possível processar a requisição.",
   });
 });
 

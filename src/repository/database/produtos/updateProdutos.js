@@ -36,7 +36,7 @@ const updateProdutoById = async (id, data) => {
 
         if (duplicate) {
           throw errorCreate(
-            "Product name already exists",
+            "Já existe um produto com esse nome.",
             "ConflictError",
             409,
           );

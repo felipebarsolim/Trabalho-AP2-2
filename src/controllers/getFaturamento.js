@@ -41,7 +41,7 @@ const getFaturamento = async (req, res) => {
     );
 
     return res.status(200).json({
-      success: "OK",
+      success: "Sucesso",
       periodo: { data_inicio: dataInicio, data_fim: dataFim },
       data: result,
     });
@@ -49,7 +49,10 @@ const getFaturamento = async (req, res) => {
     console.error("Erro no controller getFaturamento.js:", error.message);
     return res.status(error.statusCode || 500).json({
       error: error.name || "ServerError",
-      message: error.message || "Erro interno do servidor.",
+      message:
+        error.statusCode && error.statusCode < 500
+          ? error.message
+          : "Erro interno do servidor.",
     });
   }
 };

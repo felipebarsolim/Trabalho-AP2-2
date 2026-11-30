@@ -26,14 +26,17 @@ const getTopProdutos = async (req, res) => {
     const result = await repository.getTopProdutos(parsedLimit);
 
     return res.status(200).json({
-      success: "OK",
+      success: "Sucesso",
       data: result || [],
     });
   } catch (error) {
     console.error("Error in getTopProdutos.js Controller:", error);
     return res.status(error.statusCode || 500).json({
       error: error.name || "ServerError",
-      message: error.message || "Internal Error",
+      message:
+        error.statusCode && error.statusCode < 500
+          ? error.message
+          : "Erro interno do servidor.",
     });
   }
 };

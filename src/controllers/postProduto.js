@@ -6,14 +6,18 @@ const postProduto = async (req, res) => {
   try {
     const data = req.body;
     if (!data || typeof data !== "object") {
-      throw errorCreate("Empty or invalid body", "BodyError", 400);
+      throw errorCreate(
+        "Corpo da requisição vazio ou inválido.",
+        "BodyError",
+        400,
+      );
     }
 
     validateBodyRequest(data, "nome", "categoria", "preco", "estoque");
 
     if (typeof data.nome !== "string" || data.nome.trim() === "") {
       throw errorCreate(
-        "Nome is a required param. Insert a non-empty string",
+        "O campo 'nome' é obrigatório e deve conter um texto não vazio.",
         "ValidationError",
         400,
       );
@@ -21,7 +25,7 @@ const postProduto = async (req, res) => {
 
     if (typeof data.categoria !== "string" || data.categoria.trim() === "") {
       throw errorCreate(
-        "Categoria is a required param. Insert a non-empty string",
+        "O campo 'categoria' é obrigatório e deve conter um texto não vazio.",
         "ValidationError",
         400,
       );
@@ -38,7 +42,7 @@ const postProduto = async (req, res) => {
       preco <= 0
     ) {
       throw errorCreate(
-        "Preco param must be a number greater than 0",
+        "O campo 'preco' deve ser um número maior que zero.",
         "ValidationError",
         400,
       );
@@ -50,7 +54,7 @@ const postProduto = async (req, res) => {
       estoque < 0
     ) {
       throw errorCreate(
-        "Estoque param must be a non-negative integer",
+        "O campo 'estoque' deve ser um número inteiro não negativo.",
         "ValidationError",
         400,
       );
@@ -63,12 +67,15 @@ const postProduto = async (req, res) => {
       estoque,
     });
 
-    return res.status(201).json({ success: "OK", data: newProduct });
+    return res.status(201).json({ success: "Sucesso", data: newProduct });
   } catch (error) {
     console.error("Controller postProduto.js error:", error);
     return res.status(error.statusCode || 500).json({
       error: error.name || "ServerError",
-      message: error.message || "Internal Error",
+      message:
+        error.statusCode && error.statusCode < 500
+          ? error.message
+          : "Erro interno do servidor.",
     });
   }
 };

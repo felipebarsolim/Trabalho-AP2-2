@@ -8,14 +8,18 @@ const updateProdutosById = async (req, res) => {
 
     if (!Number.isInteger(id) || id <= 0) {
       throw errorCreate(
-        "Invalid ID. Provide a positive integer.",
+        "ID inválido. Informe um número inteiro positivo.",
         "ValidationError",
         400,
       );
     }
 
     if (!data || typeof data !== "object" || Array.isArray(data)) {
-      throw errorCreate("Empty or invalid body", "ValidationError", 400);
+      throw errorCreate(
+        "Corpo da requisição vazio ou inválido.",
+        "ValidationError",
+        400,
+      );
     }
 
     const updates = {};
@@ -23,7 +27,7 @@ const updateProdutosById = async (req, res) => {
     if (data.nome !== undefined) {
       if (typeof data.nome !== "string" || data.nome.trim() === "") {
         throw errorCreate(
-          "Invalid 'nome'. Provide a non-empty string.",
+          "Campo 'nome' inválido. Informe um texto não vazio.",
           "ValidationError",
           400,
         );
@@ -34,7 +38,7 @@ const updateProdutosById = async (req, res) => {
     if (data.categoria !== undefined) {
       if (typeof data.categoria !== "string" || data.categoria.trim() === "") {
         throw errorCreate(
-          "Invalid 'categoria'. Provide a non-empty string.",
+          "Campo 'categoria' inválido. Informe um texto não vazio.",
           "ValidationError",
           400,
         );
@@ -50,7 +54,7 @@ const updateProdutosById = async (req, res) => {
         preco <= 0
       ) {
         throw errorCreate(
-          "Invalid 'preco'. Provide a number greater than 0.",
+          "Campo 'preco' inválido. Informe um número maior que zero.",
           "ValidationError",
           400,
         );
@@ -66,7 +70,7 @@ const updateProdutosById = async (req, res) => {
         estoque < 0
       ) {
         throw errorCreate(
-          "Invalid 'estoque'. Provide a non-negative integer.",
+          "Campo 'estoque' inválido. Informe um número inteiro não negativo.",
           "ValidationError",
           400,
         );
@@ -77,7 +81,7 @@ const updateProdutosById = async (req, res) => {
     if (data.ativo !== undefined) {
       if (typeof data.ativo !== "boolean") {
         throw errorCreate(
-          "Invalid 'ativo'. Provide a boolean (true or false).",
+          "Campo 'ativo' inválido. Informe um valor booleano (true ou false).",
           "ValidationError",
           400,
         );
@@ -87,7 +91,7 @@ const updateProdutosById = async (req, res) => {
 
     if (Object.keys(updates).length === 0) {
       throw errorCreate(
-        "No valid fields provided to update.",
+        "Nenhum campo válido foi informado para atualização.",
         "ValidationError",
         400,
       );
@@ -97,20 +101,23 @@ const updateProdutosById = async (req, res) => {
 
     if (!updatedProduct) {
       return res.status(404).json({
-        success: "NO",
-        message: "No data found to update",
+        success: "Não",
+        message: "Nenhum dado encontrado para atualizar.",
       });
     }
 
     return res.status(200).json({
-      success: "OK",
+      success: "Sucesso",
       data: updatedProduct,
     });
   } catch (error) {
     console.error("Error in controller updateProdutoById.js:", error);
     return res.status(error.statusCode || 500).json({
       error: error.name || "ServerError",
-      message: error.message || "Internal Error",
+      message:
+        error.statusCode && error.statusCode < 500
+          ? error.message
+          : "Erro interno do servidor.",
     });
   }
 };

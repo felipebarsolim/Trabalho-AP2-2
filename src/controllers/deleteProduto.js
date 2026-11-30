@@ -31,7 +31,10 @@ const deleteProduto = async (req, res) => {
 
     return res.status(error.statusCode || 500).json({
       error: error.name || "ServerError",
-      message: error.message || "Erro interno do servidor.",
+      message:
+        error.statusCode && error.statusCode < 500
+          ? error.message
+          : "Erro interno do servidor.",
     });
   }
 };

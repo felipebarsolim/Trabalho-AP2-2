@@ -9,7 +9,7 @@ const deletePedido = async (id) => {
       .first();
 
     if (!order) {
-      throw errorCreate("Order does not exist", "NotFoundError", 404);
+      throw errorCreate("O pedido não existe.", "NotFoundError", 404);
     }
 
     await trx("produtos")

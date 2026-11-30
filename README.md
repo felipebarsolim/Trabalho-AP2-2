@@ -147,7 +147,7 @@ A typical error response from these handlers is:
 ```json
 {
     "error": "ValidationError",
-    "message": "Invalid request data"
+    "message": "Dados da requisição inválidos."
 }
 ```
 
@@ -155,9 +155,9 @@ The HTTP status is sent in the response status line; it is not part of this JSON
 
 The examples below show successful response bodies. Values are illustrative and depend on the database contents. Error responses and status codes are described in the relevant endpoint notes and may vary between controllers.
 
-The error cases below are the ones explicitly handled by the current code. Unexpected database or runtime failures can have environment-specific messages; where possible, the examples show the controller's response shape.
+The error cases below are the ones explicitly handled by the current code. Unexpected database or runtime failures return a generic message in Portuguese so internal error details are not exposed to the client.
 
-Malformed JSON and requests that do not match a route can fail before reaching these controllers. They are handled by Express's default error/not-found behavior, which is not guaranteed to use the JSON formats shown here.
+Malformed JSON and requests that do not match a route can fail before reaching these controllers. The global middleware in `src/index.js` returns JSON errors in Portuguese for these cases.
 
 ### Products
 
@@ -180,20 +180,20 @@ These filters are included because they were required by the project assignment.
 
 Examples:
 
-- `/api/produtos?categoria=Computers`
+- `/api/produtos?categoria=Papelaria`
 - `/api/produtos?ativos=true`
-- `/api/produtos?categoria=Computers&ativos=false`
+- `/api/produtos?categoria=Papelaria&ativos=false`
 
 Example response:
 
 ```json
 {
-    "success": "OK",
+    "success": "Sucesso",
     "data": [
         {
             "id": 1,
-            "nome": "Notebook",
-            "categoria": "Computers",
+            "nome": "Caderno universitário",
+            "categoria": "Papelaria",
             "preco": 2500,
             "estoque": 8,
             "ativo": 1
@@ -211,33 +211,33 @@ For these raw product reads, SQLite may represent the boolean `ativo` as `1` or 
     ```json
     {
         "error": "ValidationError",
-        "message": "Invalid 'categoria' query. Provide one non-empty category."
+        "message": "Filtro 'categoria' inválido. Informe uma única categoria não vazia."
     }
     ```
 
-    Provide one non-empty category value, such as `categoria=Computers`.
+    Provide one non-empty category value, such as `categoria=Papelaria`.
 
 - **400 Bad Request — invalid `ativos`:**
 
     ```json
     {
         "error": "ValidationError",
-        "message": "Invalid 'ativos' query. Use true or false."
+        "message": "Filtro 'ativo' inválido. Use true ou false."
     }
     ```
 
     Use `ativos=true` to select active products or `ativos=false` to select inactive products.
 
-- **404 Not Found — no products match the filters:**
+- **200 OK — no products match the filters:**
 
     ```json
     {
-        "success": "No",
-        "message": "No data founded"
+        "success": "Sucesso",
+        "data": []
     }
     ```
 
-    Check the category spelling and the requested active status, or try a less restrictive filter.
+    An empty `data` array means no products matched the category and active-status filters.
 
 - **500 Internal Server Error — database or unexpected failure:** the controller returns a JSON object with an error name and message. Check the server log, database connection, and whether migrations have been applied.
 
@@ -249,11 +249,11 @@ Example response:
 
 ```json
 {
-    "success": "OK",
+    "success": "Sucesso",
     "data": {
         "id": 1,
-        "nome": "Notebook",
-        "categoria": "Computers",
+        "nome": "Caderno universitário",
+        "categoria": "Papelaria",
         "preco": 2500,
         "estoque": 8,
         "ativo": 1
@@ -268,7 +268,7 @@ Example response:
     ```json
     {
         "error": "ValidationError",
-        "message": "Invalid or Empty ID"
+        "message": "ID inválido. Informe um número inteiro positivo."
     }
     ```
 
@@ -278,25 +278,25 @@ Example response:
 
     ```json
     {
-        "success": "NO",
-        "message": "ID not found in database"
+        "success": "Não",
+        "message": "Produto não encontrado no banco de dados."
     }
     ```
 
     Check that the ID belongs to an existing product.
 
-- **500 Internal Server Error — database or unexpected failure:** the response uses `{"error":"ServerError","message":"Internal Error"}` when no specific error details are available. Check the server log and database/schema configuration; retry only after the underlying issue is resolved.
+- **500 Internal Server Error — database or unexpected failure:** the response uses `{"error":"ServerError","message":"Erro interno do servidor."}` when no specific error details are available. Check the server log and database/schema configuration; retry only after the underlying issue is resolved.
 
 #### Create a product
 
-`POST /api/produtos` expects a JSON body containing `nome`, `categoria`, `preco`, and `estoque`. The controller requires `nome` and `categoria` to be non-empty strings and requires numeric `preco` and `estoque` values greater than zero. The repository trims the product name and checks for an existing name without regard to letter case; a duplicate returns `409`.
+`POST /api/produtos` expects a JSON body containing `nome`, `categoria`, `preco`, and `estoque`. The controller requires `nome` and `categoria` to be non-empty strings, `preco` to be greater than zero, and `estoque` to be a non-negative integer. The repository trims the product name and checks for an existing name without regard to letter case; a duplicate returns `409`.
 
 Example:
 
 ```json
 {
-    "nome": "Notebook",
-    "categoria": "Computers",
+    "nome": "Caderno universitário",
+    "categoria": "Papelaria",
     "preco": 2500.0,
     "estoque": 10
 }
@@ -306,11 +306,11 @@ Example successful response (`201 Created`):
 
 ```json
 {
-    "success": "OK",
+    "success": "Sucesso",
     "data": {
         "id": 1,
-        "nome": "Notebook",
-        "categoria": "Computers",
+        "nome": "Caderno universitário",
+        "categoria": "Papelaria",
         "preco": 2500,
         "estoque": 10,
         "ativo": true
@@ -324,8 +324,8 @@ Example successful response (`201 Created`):
 
     ```json
     {
-        "success": "No",
-        "message": "Empty body"
+        "error": "BodyError",
+        "message": "Corpo da requisição vazio ou inválido."
     }
     ```
 
@@ -335,8 +335,8 @@ Example successful response (`201 Created`):
 
     ```json
     {
-        "success": "No",
-        "message": "Empty required camps: categoria, estoque"
+        "error": "ValidationError",
+        "message": "Campos obrigatórios ausentes: categoria, estoque."
     }
     ```
 
@@ -346,19 +346,19 @@ Example successful response (`201 Created`):
 
     ```json
     {
-        "success": "No",
-        "message": "Nome is a required param. Insert a non-empty string"
+        "error": "ValidationError",
+        "message": "O campo 'nome' é obrigatório e deve conter um texto não vazio."
     }
     ```
 
-    The same response uses `"Categoria is a required param. Insert a non-empty string"` when `categoria` is invalid. Send both fields as strings containing non-whitespace characters. Empty strings are reported as missing required fields above.
+    The same response uses `"O campo 'categoria' é obrigatório e deve conter um texto não vazio."` when `categoria` is invalid. Send both fields as strings containing non-whitespace characters. Empty strings are reported as missing required fields above.
 
 - **400 Bad Request — price or stock is not numeric:**
 
     ```json
     {
-        "success": "No",
-        "message": "invalid params preco or estoque"
+        "error": "ValidationError",
+        "message": "O campo 'preco' deve ser um número maior que zero."
     }
     ```
 
@@ -368,8 +368,8 @@ Example successful response (`201 Created`):
 
     ```json
     {
-        "success": "No",
-        "message": "Preco's param must be greater than 0"
+        "error": "ValidationError",
+        "message": "O campo 'preco' deve ser um número maior que zero."
     }
     ```
 
@@ -379,8 +379,8 @@ Example successful response (`201 Created`):
 
     ```json
     {
-        "success": "No",
-        "message": "Estoque's param must be greater than 0"
+        "error": "ValidationError",
+        "message": "O campo 'estoque' deve ser um número inteiro não negativo."
     }
     ```
 
@@ -390,14 +390,14 @@ Example successful response (`201 Created`):
 
     ```json
     {
-        "success": "No",
-        "message": "Product name already exists"
+        "error": "ConflictError",
+        "message": "Já existe um produto com esse nome."
     }
     ```
 
     Choose a name not already used by another product; the repository compares names without regard to case.
 
-- **500 Internal Server Error — database or unexpected failure:** the response is `{"success":"No","message":"<error message>"}`. Check the server log and database/schema configuration. The message depends on the underlying failure.
+- **500 Internal Server Error — database or unexpected failure:** the response uses `{"error":"ServerError","message":"Erro interno do servidor."}`. Check the server log and database/schema configuration.
 
 #### Update a product
 
@@ -407,8 +407,8 @@ Example:
 
 ```json
 {
-    "nome": "New Name",
-    "categoria": "New Category",
+    "nome": "Produto atualizado",
+    "categoria": "Papelaria",
     "preco": "2400",
     "estoque": "8",
     "ativo": false
@@ -421,11 +421,11 @@ Example successful response:
 
 ```json
 {
-    "success": "OK",
+    "success": "Sucesso",
     "data": {
         "id": 1,
-        "nome": "New Name",
-        "categoria": "New Category",
+        "nome": "Produto atualizado",
+        "categoria": "Papelaria",
         "preco": 2400,
         "estoque": 8,
         "ativo": false
@@ -433,7 +433,7 @@ Example successful response:
 }
 ```
 
-If the ID does not exist, the controller returns `404 Not Found` with `{"success":"NO","message":"No data Founded to Update"}`.
+If the ID does not exist, the controller returns `404 Not Found` with `{"success":"Não","message":"Nenhum dado encontrado para atualizar."}`.
 
 ##### Possible errors and how to resolve them
 
@@ -441,8 +441,8 @@ If the ID does not exist, the controller returns `404 Not Found` with `{"success
 
     ```json
     {
-        "error": "RequestError",
-        "message": "Invalid Id"
+        "error": "ValidationError",
+        "message": "ID inválido. Informe um número inteiro positivo."
     }
     ```
 
@@ -452,41 +452,41 @@ If the ID does not exist, the controller returns `404 Not Found` with `{"success
 
     ```json
     {
-        "error": "RequestError",
-        "message": "Empty body"
+        "error": "ValidationError",
+        "message": "Corpo da requisição vazio ou inválido."
     }
     ```
 
-    Send a JSON object with at least one supported field. An empty object (`{}`) currently passes this check and leaves the product unchanged if the ID exists.
+    Send a JSON object with at least one supported field. An empty object (`{}`) returns `400` because it contains no valid field to update.
 
 - **400 Bad Request — invalid `preco`:**
 
     ```json
     {
         "error": "ValidationError",
-        "message": "Invalid 'preco'"
+        "message": "Campo 'preco' inválido. Informe um número maior que zero."
     }
     ```
 
-    When supplied as a truthy value, `preco` must convert to a positive integer. Send an integer greater than zero.
+    When supplied, `preco` must convert to a number greater than zero.
 
 - **400 Bad Request — invalid `estoque`:**
 
     ```json
     {
         "error": "ValidationError",
-        "message": "Invalid 'estoque'"
+        "message": "Campo 'estoque' inválido. Informe um número inteiro não negativo."
     }
     ```
 
-    When supplied as a truthy value, `estoque` must convert to a positive integer. Send an integer greater than zero.
+    When supplied, `estoque` must be a non-negative integer.
 
-- **500 Internal Server Error — database or unexpected failure:** the controller logs the caught error and returns its name and message, falling back to `"ServerError"` and `"Internal Error"` if either is missing. For example:
+- **500 Internal Server Error — database or unexpected failure:** The controller logs the caught error and returns a generic message in Portuguese for unexpected failures. For example:
 
     ```json
     {
-        "error": "Error",
-        "message": "<error message>"
+        "error": "ServerError",
+        "message": "Erro interno do servidor."
     }
     ```
 
@@ -500,8 +500,8 @@ On success, this endpoint returns `204 No Content`, so there is no JSON response
 
 ```json
 {
-    "success": "No",
-    "message": "Product with order foreign. Not possible to delete"
+    "error": "ConflictError",
+    "message": "Não é possível excluir produto que possui pedidos vinculados."
 }
 ```
 
@@ -511,8 +511,8 @@ On success, this endpoint returns `204 No Content`, so there is no JSON response
 
     ```json
     {
-        "success": "No",
-        "message": "Invalid ID"
+        "error": "ValidationError",
+        "message": "ID inválido."
     }
     ```
 
@@ -522,8 +522,8 @@ On success, this endpoint returns `204 No Content`, so there is no JSON response
 
     ```json
     {
-        "success": "No",
-        "message": "Product not found"
+        "error": "SearchError",
+        "message": "Produto não encontrado."
     }
     ```
 
@@ -536,7 +536,7 @@ On success, this endpoint returns `204 No Content`, so there is no JSON response
     ```json
     {
         "error": "ServerError",
-        "message": "Internal Error"
+        "message": "Erro interno do servidor."
     }
     ```
 
@@ -563,23 +563,25 @@ You can provide any combination of these parameters. For example:
 - `/api/pedidos`
 - `/api/pedidos?limit=10`
 - `/api/pedidos?offset=20`
-- `/api/pedidos?alunoNome=John%20Doe`
-- `/api/pedidos?limit=10&offset=0&alunoNome=John%20Doe`
+- `/api/pedidos?alunoNome=Jo%C3%A3o%20Silva`
+- `/api/pedidos?limit=10&offset=0&alunoNome=Jo%C3%A3o%20Silva`
 
 Example successful response:
 
 ```json
 {
-    "success": "Ok",
+    "success": "Sucesso",
+    "pagination": {
+        "limit": 5,
+        "offset": 0
+    },
     "data": [
         {
             "id": 15,
-            "aluno_nome": "John Doe",
+            "aluno_nome": "João Silva",
             "produto_id": 1,
             "quantidade": 2,
-            "valor_total": 5000,
-            "created_at": "2026-11-28 13:15:00",
-            "updated_at": "2026-11-28 13:15:00"
+            "valor_total": 5000
         }
     ]
 }
@@ -592,7 +594,7 @@ Example successful response:
     ```json
     {
         "error": "ValidationError",
-        "message": "Invalid 'limit'. Use a positive integer."
+        "message": "Parâmetro 'limit' inválido. Informe um número inteiro positivo."
     }
     ```
 
@@ -603,7 +605,7 @@ Example successful response:
     ```json
     {
         "error": "ValidationError",
-        "message": "Invalid 'offset'. Use a non-negative integer."
+        "message": "Parâmetro 'offset' inválido. Informe um número inteiro não negativo."
     }
     ```
 
@@ -614,22 +616,26 @@ Example successful response:
     ```json
     {
         "error": "ValidationError",
-        "message": "Invalid 'alunoNome'. Use a non-empty string."
+        "message": "Parâmetro 'aluno_nome' inválido. Informe um texto não vazio."
     }
     ```
 
     Provide one non-empty student name, or omit `alunoNome` to disable this filter.
 
-- **404 Not Found — no orders match the request:**
+- **200 OK — no orders match the request:**
 
     ```json
     {
-        "success": "No",
-        "message": "No data founded"
+        "success": "Sucesso",
+        "pagination": {
+            "limit": 5,
+            "offset": 0
+        },
+        "data": []
     }
     ```
 
-    The query completed, but there are no orders matching the requested filters. Check that orders exist and that any `alunoNome` filter matches a stored name, or retry without filters.
+    An empty `data` array means no orders matched the requested filters.
 
 #### Retrieve an order
 
@@ -639,14 +645,14 @@ Example response:
 
 ```json
 {
-    "success": "OK",
+    "success": "Sucesso",
     "data": {
         "id": 15,
         "quantidade": 2,
         "valor_total": 5000,
-        "aluno_nome": "John Doe",
+        "aluno_nome": "João Silva",
         "produto_id": 1,
-        "produto_nome": "Notebook"
+        "produto_nome": "Caderno universitário"
     }
 }
 ```
@@ -658,7 +664,7 @@ Example response:
     ```json
     {
         "error": "ValidationError",
-        "message": "Invalid ID"
+        "message": "ID inválido. Informe um número inteiro positivo."
     }
     ```
 
@@ -668,14 +674,14 @@ Example response:
 
     ```json
     {
-        "success": "No",
-        "message": "ID not Found"
+        "success": "Não",
+        "message": "Pedido não encontrado."
     }
     ```
 
     Verify that the ID belongs to an existing order.
 
-- **500 Internal Server Error — database or unexpected failure:** the response uses `{"error":"ServerError","message":"Internal error"}` if no specific message is available. Check the server log and database/schema configuration.
+- **500 Internal Server Error — database or unexpected failure:** the response uses `{"error":"ServerError","message":"Erro interno do servidor."}` if no specific message is available. Check the server log and database/schema configuration.
 
 #### Create an order
 
@@ -685,7 +691,7 @@ Example:
 
 ```json
 {
-    "alunoNome": "John Doe",
+    "alunoNome": "João Silva",
     "produtoId": 1,
     "quantidade": 2
 }
@@ -701,15 +707,13 @@ Example successful response (`201 Created`):
 
 ```json
 {
-    "success": "OK",
+    "success": "Sucesso",
     "data": {
         "id": 15,
-        "aluno_nome": "John Doe",
+        "aluno_nome": "João Silva",
         "produto_id": 1,
         "quantidade": 2,
-        "valor_total": 5000,
-        "created_at": "2026-11-28 13:15:00",
-        "updated_at": "2026-11-28 13:15:00"
+        "valor_total": 5000
     }
 }
 ```
@@ -721,27 +725,18 @@ Example successful response (`201 Created`):
     ```json
     {
         "error": "ValidationError",
-        "message": "Empty required camps: alunoNome, produtoId, quantidade"
+        "message": "Campos obrigatórios ausentes: aluno_nome, produto_id, quantidade."
     }
     ```
 
-    Send all three fields: a non-empty buyer name, the product ID, and a positive quantity. If the request has no JSON body at all, the current validator can instead throw a `TypeError` and return `500`, for example:
-
-    ```json
-    {
-        "error": "TypeError",
-        "message": "Cannot read properties of undefined (reading 'alunoNome')"
-    }
-    ```
-
-    Send a JSON body with `Content-Type: application/json`. The server should also guard against an absent body before validating fields.
+    Send all three fields: a non-empty buyer name, the product ID, and a positive quantity. An absent JSON body returns the same `400` validation response because the controller validates the required fields before creating the order.
 
 - **400 Bad Request — invalid product ID or quantity:**
 
     ```json
     {
         "error": "ValidationError",
-        "message": "Invalid data send"
+        "message": "Dados inválidos: 'produto_id' deve ser inteiro positivo e 'quantidade' deve ser inteiro >= 1."
     }
     ```
 
@@ -751,19 +746,19 @@ Example successful response (`201 Created`):
 
     ```json
     {
-        "error": "ValidationError",
-        "message": "Product not found"
+        "error": "NotFoundError",
+        "message": "Produto não encontrado."
     }
     ```
 
     Use the ID of an existing product.
 
-- **400 Bad Request — insufficient stock:**
+- **409 Conflict — insufficient stock:**
 
     ```json
     {
-        "error": "ValidationError",
-        "message": "Product without stock to sale"
+        "error": "ConflictError",
+        "message": "Estoque insuficiente para atender ao pedido."
     }
     ```
 
@@ -774,13 +769,13 @@ Example successful response (`201 Created`):
     ```json
     {
         "error": "ValidationError",
-        "message": "Product is not active"
+        "message": "O produto está inativo."
     }
     ```
 
     Select an active product. The API does not allow an order for an inactive product.
 
-- **500 Internal Server Error — database or unexpected failure:** the response uses the error's name and message, or `Server Error` / `Internal Error` as fallbacks. Check server logs, the database connection, and migration state. The transaction rolls back its order and stock changes when the operation fails.
+- **500 Internal Server Error — database or unexpected failure:** the response uses the error's name and a generic message in Portuguese. Check server logs, the database connection, and migration state. The transaction rolls back its order and stock changes when the operation fails.
 
 ### Sales reports
 
@@ -798,10 +793,10 @@ Example response:
 
 ```json
 {
-    "success": "OK",
+    "success": "Sucesso",
     "data": [
         {
-            "categoria": "Computers",
+            "categoria": "Informática",
             "total_vendido": 5000,
             "quantidade_itens_vendidos": 2,
             "total_pedidos": 1
@@ -812,21 +807,24 @@ Example response:
 
 ##### Possible errors and how to resolve them
 
-The controller returns **404 Not Found** if data do not founded:
+If there are no matching orders, the repository returns an empty list with **200 OK**:
 
 ```json
 {
-    "success": "NO",
-    "message": "No data founded"
+    "success": "Sucesso",
+    "data": []
 }
 ```
 
-In the current repository, that 404 branch is unlikely because a query with no rows returns an empty array. If the result is empty, check whether any orders exist before expecting category totals.
+If the list is empty, check whether any orders exist before expecting category totals.
 
-An unexpected repository/database failure returns **500 Internal Server Error** as the JSON string:
+An unexpected repository/database failure returns **500 Internal Server Error** as a JSON object:
 
 ```json
-"Internal Error"
+{
+    "error": "ServerError",
+    "message": "Erro interno do servidor."
+}
 ```
 
 Check the server log, SQLite connection, and migration state.
@@ -839,10 +837,10 @@ Example response:
 
 ```json
 {
-    "success": "OK",
+    "success": "Sucesso",
     "data": [
         {
-            "nome": "Notebook",
+            "nome": "Caderno universitário",
             "total_vendido_reais": 5000,
             "total_unidades_vendidas": 2
         }
@@ -857,13 +855,13 @@ Example response:
     ```json
     {
         "error": "ValidationError",
-        "message": "Invalid limit on the URL's query"
+        "message": "Parâmetro 'limit' inválido. Informe um número inteiro positivo."
     }
     ```
 
     Use an integer query value, for example `/api/relatorios/top-produtos?limit=5`.
 
-- **500 Internal Server Error — database or unexpected failure:** the response uses `{"error":"ServerError","message":"Internal Error"}` if no specific error details are available. Check server logs and database/schema configuration.
+- **500 Internal Server Error — database or unexpected failure:** the response uses `{"error":"ServerError","message":"Erro interno do servidor."}` if no specific error details are available. Check server logs and database/schema configuration.
 
 #### Revenue by date range
 
@@ -873,12 +871,23 @@ Example response:
 
 ```json
 {
-    "success": "OK",
-    "data": 5000
+    "success": "Sucesso",
+    "periodo": {
+        "data_inicio": "2026-01-01",
+        "data_fim": "2026-01-31"
+    },
+    "data": {
+        "periodo": {
+            "data_inicio": "2026-01-01 00:00:00",
+            "data_fim": "2026-01-31 23:59:59"
+        },
+        "total_pedidos": 2,
+        "faturamento_total": 5000
+    }
 }
 ```
 
-When there is no revenue in the requested date range, the endpoint returns `404 Not Found` with `{"success":"NO","message":"No data founded to revenue"}`.
+When there is no revenue in the requested date range, the endpoint returns `200 OK` with `total_pedidos` and `faturamento_total` set to `0`.
 
 ##### Possible errors and how to resolve them
 
@@ -887,7 +896,7 @@ When there is no revenue in the requested date range, the endpoint returns `404 
     ```json
     {
         "error": "ValidationError",
-        "message": "Invalid date format. Expected YYYY-MM-DD with a valid calendar date"
+        "message": "Formato de data inválido. Use YYYY-MM-DD com uma data válida."
     }
     ```
 
@@ -898,30 +907,19 @@ When there is no revenue in the requested date range, the endpoint returns `404 
     ```json
     {
         "error": "ValidationError",
-        "message": "Start date cannot be greater than end date"
+        "message": "A data_fim não pode ser menor que a data_inicio."
     }
     ```
 
     Set `dataInicio` to the same date as or an earlier date than `dataFim`.
 
-- **404 Not Found — no revenue in the requested range:**
-
-    ```json
-    {
-        "success": "NO",
-        "message": "No data founded to revenue"
-    }
-    ```
-
-    Check that orders exist within the inclusive date range and that their timestamps fall on the intended dates.
-
-- **500 Internal Server Error — database or unexpected failure:** the response uses the error's name and message, or `ServerError` / `Internal Error` as fallbacks. Check server logs, SQLite connection, and migration state.
+- **500 Internal Server Error — database or unexpected failure:** the response uses the error's name and a generic message in Portuguese. Check server logs, SQLite connection, and migration state.
 
 ## Current Implementation Notes
 
 - Of the currently exposed API routes, `POST /api/pedidos` is the flow that uses an explicit transaction for the stock check, order insert, and stock decrement. Product update and product delete do not currently wrap their operations in explicit transactions.
-- `GET /api/pedidos` supports any combination of optional `limit`, `offset`, and `alunoNome` parameters. Omitted pagination values default to `5` and `0`; an empty result returns `404 Not Found` with `{"success":"No","message":"No data founded"}`.
-- The product-update controller checks `preco` and `estoque` only when their values are truthy, so numeric JSON `0` bypasses validation; zero stock can then fail the database constraint. The endpoint documentation describes this current behavior.
+- `GET /api/pedidos` supports any combination of optional `limit`, `offset`, and `alunoNome` parameters. Omitted pagination values default to `5` and `0`; an empty result returns `200 OK` with an empty `data` array.
+- The product-update controller validates `preco` when provided as a number greater than zero and `estoque` as a non-negative integer.
 - The top-products repository currently sorts its sales-total alias in ascending order, despite the endpoint name. The returned order may therefore not represent highest sales first.
 - The `test` script in `package.json` is a placeholder and does not run a test suite.
 

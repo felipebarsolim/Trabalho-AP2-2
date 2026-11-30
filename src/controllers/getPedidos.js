@@ -15,7 +15,7 @@ const getPedidos = async (req, res) => {
         numberLimit <= 0)
     ) {
       throw errorCreate(
-        "Invalid 'limit'. Use a positive integer.",
+        "Parâmetro 'limit' inválido. Informe um número inteiro positivo.",
         "ValidationError",
         400,
       );
@@ -30,7 +30,7 @@ const getPedidos = async (req, res) => {
         numberOffset < 0)
     ) {
       throw errorCreate(
-        "Invalid 'offset'. Use a non-negative integer.",
+        "Parâmetro 'offset' inválido. Informe um número inteiro não negativo.",
         "ValidationError",
         400,
       );
@@ -41,7 +41,7 @@ const getPedidos = async (req, res) => {
       (typeof rawAlunoNome !== "string" || rawAlunoNome.trim() === "")
     ) {
       throw errorCreate(
-        "Invalid 'aluno_nome'. Use a non-empty string.",
+        "Parâmetro 'aluno_nome' inválido. Informe um texto não vazio.",
         "ValidationError",
         400,
       );
@@ -57,7 +57,7 @@ const getPedidos = async (req, res) => {
     );
 
     return res.status(200).json({
-      success: "OK",
+      success: "Sucesso",
       pagination: {
         limit: numberLimit,
         offset: numberOffset,
@@ -68,7 +68,10 @@ const getPedidos = async (req, res) => {
     console.error("Error in getPedidos.js controller:", error.message);
     return res.status(error.statusCode || 500).json({
       error: error.name || "ServerError",
-      message: error.message || "Internal error",
+      message:
+        error.statusCode && error.statusCode < 500
+          ? error.message
+          : "Erro interno do servidor.",
     });
   }
 };

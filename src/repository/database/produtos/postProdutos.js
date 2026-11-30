@@ -14,7 +14,11 @@ const postProduto = async (data) => {
     .first();
 
   if (productExist) {
-    throw errorCreate("Product name already exists", "ConflictError", 409);
+    throw errorCreate(
+      "Já existe um produto com esse nome.",
+      "ConflictError",
+      409,
+    );
   }
 
   const [id] = await db("produtos").insert({

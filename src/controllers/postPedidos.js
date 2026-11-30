@@ -53,12 +53,15 @@ const postPedido = async (req, res) => {
     };
 
     const result = await repository.postPedido(newOrder);
-    return res.status(201).json({ success: "OK", data: result });
+    return res.status(201).json({ success: "Sucesso", data: result });
   } catch (error) {
     console.error("Error in postPedidos.js Controller:", error.message);
     return res.status(error.statusCode || 500).json({
       error: error.name || "ServerError",
-      message: error.message || "Internal Error",
+      message:
+        error.statusCode && error.statusCode < 500
+          ? error.message
+          : "Erro interno do servidor.",
     });
   }
 };

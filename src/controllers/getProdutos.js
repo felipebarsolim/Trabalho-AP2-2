@@ -41,14 +41,17 @@ const getProdutos = async (req, res) => {
       : await repository.getAll();
 
     return res.status(200).json({
-      success: "OK",
+      success: "Sucesso",
       data,
     });
   } catch (error) {
     console.error("Erro no controller getProdutos.js:", error);
     return res.status(error.statusCode || 500).json({
       error: error.name || "ServerError",
-      message: error.message || "Erro interno do servidor.",
+      message:
+        error.statusCode && error.statusCode < 500
+          ? error.message
+          : "Erro interno do servidor.",
     });
   }
 };
