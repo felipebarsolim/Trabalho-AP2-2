@@ -12,11 +12,15 @@ const deletePedido = async (id) => {
       throw errorCreate("O pedido não existe.", "NotFoundError", 404);
     }
 
+    const deletedLines = await trx("pedidos").where({ id }).del();
+
+    if (deletedLines === 0) {
+      throw errorCreate("O pedido não existe.", "NotFoundError", 404);
+    }
+
     await trx("produtos")
       .where("id", order.produto_id)
       .increment("estoque", order.quantidade);
-
-    const deletedLines = await trx("pedidos").where({ id }).del();
 
     return deletedLines > 0;
   });

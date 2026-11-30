@@ -5,12 +5,18 @@
     "main": "./src/index.js",
     "scripts": {
         "test": "echo \"Error: no test specified\" && exit 1",
-        "start": "node ./src/index.js",
+        "start": "node --watch ./src/index.js",
         "migrate": "npx knex migrate:latest",
         "rollback": "npx knex migrate:rollback",
         "seed": "npx knex seed:run"
     },
-    "keywords": ["cantina", "ulbra", "express", "knex", "sqlite"],
+    "keywords": [
+        "cantina",
+        "ulbra",
+        "express",
+        "knex",
+        "sqlite"
+    ],
     "type": "commonjs",
     "dependencies": {
         "better-sqlite3": "^13.2.0",

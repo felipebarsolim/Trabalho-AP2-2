@@ -103,6 +103,7 @@ All routes are mounted at the root and use the `/api` prefix. JSON request bodie
 - [`GET /api/pedidos`](#list-orders)
 - [`GET /api/pedidos/:id`](#retrieve-an-order)
 - [`POST /api/pedidos`](#create-an-order)
+- [`DELETE /api/pedidos/:id`](#delete-an-order)
 
 #### Sales reports
 
@@ -455,7 +456,7 @@ If the ID does not exist, the controller returns `404 Not Found` with `{"success
     ```json
     {
         "error": "ValidationError",
-        "message": "Corpo da requisição vazio ou inválido."
+        "message": "Nenhum campo válido foi informado para atualização"
     }
     ```
 
@@ -551,6 +552,7 @@ On success, this endpoint returns `204 No Content`, so there is no JSON response
 | `GET`  | `/api/pedidos`     | List orders, with query options in the controller/repository. |
 | `GET`  | `/api/pedidos/:id` | Retrieve an order and its product details.                    |
 | `POST` | `/api/pedidos`     | Create an order and reduce product stock.                     |
+| `DELETE` | `/api/pedidos/:id` | Delete an order and restore product stock.                 |
 
 #### List orders
 
@@ -684,6 +686,53 @@ Example response:
     Verify that the ID belongs to an existing order.
 
 - **500 Internal Server Error — database or unexpected failure:** the response uses `{"error":"ServerError","message":"Erro interno do servidor."}` if no specific message is available. Check the server log and database/schema configuration.
+
+#### Delete an order
+
+`DELETE /api/pedidos/:id` requires a positive integer order ID. The repository removes the order and restores its quantity to the associated product's stock in the same database transaction. If either operation fails, the transaction is rolled back.
+
+On success, the endpoint returns `204 No Content` without a JSON response body.
+
+Example request:
+
+```bash
+curl -X DELETE http://localhost:3000/api/pedidos/15
+```
+
+##### Possible errors and how to resolve them
+
+- **400 Bad Request — invalid ID:**
+
+    ```json
+    {
+        "error": "ValidationError",
+        "message": "ID inválido. Informe um número inteiro positivo."
+    }
+    ```
+
+    Use a positive integer order ID.
+
+- **404 Not Found — order does not exist:**
+
+    ```json
+    {
+        "error": "NotFoundError",
+        "message": "O pedido não existe."
+    }
+    ```
+
+    Check that the ID belongs to an existing order.
+
+- **500 Internal Server Error — database or unexpected failure:**
+
+    ```json
+    {
+        "error": "ServerError",
+        "message": "Erro interno do servidor."
+    }
+    ```
+
+    Check the server log and database connection. A failed deletion does not change the product stock.
 
 #### Create an order
 
@@ -919,7 +968,7 @@ When there is no revenue in the requested date range, the endpoint returns `200 
 
 ## Current Implementation Notes
 
-- Of the currently exposed API routes, `POST /api/pedidos` is the flow that uses an explicit transaction for the stock check, order insert, and stock decrement. Product update and product delete do not currently wrap their operations in explicit transactions.
+- `POST /api/pedidos` and `DELETE /api/pedidos/:id` use explicit transactions to keep order changes consistent with product stock. Product update and product delete do not currently wrap their operations in explicit transactions.
 - `GET /api/pedidos` supports any combination of optional `limit`, `offset`, and `alunoNome` parameters. Omitted pagination values default to `5` and `0`; an empty result returns `200 OK` with an empty `data` array.
 - The product-update controller validates `preco` when provided as a number greater than zero and `estoque` as a non-negative integer.
 - The top-products repository currently sorts its sales-total alias in ascending order, despite the endpoint name. The returned order may therefore not represent highest sales first.

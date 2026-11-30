@@ -8,8 +8,7 @@ const deleteProduto = require("../controllers/deleteProduto");
 const getPedidos = require("../controllers/getPedidos");
 const getPedidosById = require("../controllers/getPedidosById");
 const postPedido = require("../controllers/postPedidos");
-// TODO: adicionar controller de deletar pedido quando criado:
-// const deletePedido = require("../controllers/deletePedido");
+const deletePedido = require("../controllers/deletePedido");
 
 const getRelatorioVendasPorCategoria = require("../controllers/getRelatorioVendaPorCategoria");
 const getTopProdutos = require("../controllers/getTopProdutos");
@@ -28,7 +27,7 @@ router.delete("/api/produtos/:id", deleteProduto);
 router.get("/api/pedidos", getPedidos);
 router.get("/api/pedidos/:id", getPedidosById);
 router.post("/api/pedidos", postPedido);
-// router.delete("/api/pedidos/:id", deletePedido);
+router.delete("/api/pedidos/:id", deletePedido);
 
 // Relatórios
 router.get("/api/relatorios/vendas-por-categoria", getRelatorioVendasPorCategoria);
